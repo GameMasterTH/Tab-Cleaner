@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Tab Cleaner",
+  "version": "0.1.0",
+  "description": "ปิดแท็บเก่าตามกำหนดและบันทึกลิงก์ไว้ในเครื่อง",
+  "permissions": ["tabs", "storage", "alarms"],
+  "incognito": "not_allowed",
+  "background": {
+    "service_worker": "background/worker.mjs",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup/index.html",
+    "default_title": "Tab Cleaner"
+  },
+  "options_ui": {
+    "page": "options/index.html",
+    "open_in_tab": true
+  }
+}

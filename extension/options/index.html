@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ตั้งค่า · Tab Cleaner</title>
+  <link rel="stylesheet" href="../ui/style.css">
+  <script type="module" src="../ui/theme.mjs"></script>
+</head>
+<body class="workspace">
+  <header class="workspace-bar">
+    <div class="workspace-nav">
+      <span class="product-name">Tab Cleaner</span>
+      <nav aria-label="หน้าของ Tab Cleaner">
+        <a class="nav-item" href="../archive/index.html">คลังลิงก์</a>
+        <span class="nav-item" aria-current="page">ตั้งค่า</span>
+      </nav>
+    </div>
+  </header>
+  <main class="workspace-main">
+    <h1>ตั้งค่า</h1>
+    <section class="settings-section" aria-labelledby="cleanup-heading">
+      <div>
+        <h2 id="cleanup-heading">ปิดแท็บอัตโนมัติ</h2>
+        <p id="cleanup-description" class="detail">นับจากวันที่เปิดดูแท็บล่าสุด รวมช่วงที่ปิด Edge</p>
+      </div>
+      <div>
+        <form id="settings">
+          <label for="days">จำนวนวันก่อนปิดแท็บ</label>
+          <div class="settings-fields">
+            <div class="number-field">
+              <input id="days" type="number" min="1" step="1" aria-describedby="cleanup-description days-unit" required disabled>
+              <span id="days-unit" class="detail">วัน</span>
+            </div>
+            <button id="save" class="primary" disabled>บันทึก</button>
+          </div>
+        </form>
+        <p id="status" class="status" role="status">กำลังโหลดการตั้งค่า</p>
+      </div>
+    </section>
+    <section class="settings-section" aria-labelledby="appearance-heading">
+      <div>
+        <h2 id="appearance-heading">หน้าตา</h2>
+        <p id="theme-description" class="detail">ใช้กับป๊อปอัป คลังลิงก์ และหน้าตั้งค่า</p>
+      </div>
+      <div>
+        <label for="theme">ธีมของ Tab Cleaner</label>
+        <select id="theme" aria-describedby="theme-description" disabled>
+          <option value="system">ตามระบบ (Windows)</option>
+          <option value="light">สว่าง (Light)</option>
+          <option value="dark">มืด (Dark)</option>
+        </select>
+        <p id="theme-status" class="status" role="status"></p>
+      </div>
+    </section>
+    <section class="settings-section" aria-labelledby="excluded-heading">
+      <div>
+        <h2 id="excluded-heading">เว็บไซต์ที่ยกเว้น</h2>
+        <p class="detail">เพิ่มเว็บจากปุ่ม «ไม่ปิดแท็บจากเว็บนี้» ในป๊อปอัป</p>
+      </div>
+      <div>
+        <p id="empty" class="status" role="status">กำลังโหลดเว็บไซต์</p>
+        <ul id="excluded" class="list excluded-list"></ul>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="index.mjs"></script>
+</body>
+</html>

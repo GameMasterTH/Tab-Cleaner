@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>คลังลิงก์ · Tab Cleaner</title>
+  <link rel="stylesheet" href="../ui/style.css">
+  <script type="module" src="../ui/theme.mjs"></script>
+</head>
+<body class="workspace">
+  <header class="workspace-bar">
+    <div class="workspace-nav">
+      <span class="product-name">Tab Cleaner</span>
+      <nav aria-label="หน้าของ Tab Cleaner">
+        <span class="nav-item" aria-current="page">คลังลิงก์</span>
+        <a class="nav-item" href="../options/index.html">ตั้งค่า</a>
+      </nav>
+    </div>
+  </header>
+  <main class="workspace-main archive-main">
+    <h1>คลังลิงก์</h1>
+    <nav class="archive-views" aria-label="มุมมองคลังลิงก์">
+      <button type="button" data-view="recent" aria-pressed="true" disabled>30 วันล่าสุด</button>
+      <button type="button" data-view="all" aria-pressed="false" disabled>ทั้งหมด</button>
+      <button type="button" data-view="starred" aria-pressed="false" disabled>ติดดาว</button>
+      <button type="button" data-view="old" aria-pressed="false" disabled>ตรวจลิงก์เกิน 90 วัน</button>
+      <button type="button" data-view="trash" aria-pressed="false" disabled>ถังขยะ</button>
+    </nav>
+    <div class="search-area">
+      <label for="search">ค้นหาจากชื่อหรือ URL</label>
+      <input id="search" type="search" aria-describedby="archive-help" disabled>
+      <p id="archive-help" class="detail">ค้นหาทั่วทั้งคลังลิงก์ รวมรายการที่เก่ากว่า 30 วัน</p>
+    </div>
+    <section class="archive-context" aria-labelledby="view-heading">
+      <h2 id="view-heading">30 วันล่าสุด</h2>
+      <p id="view-help" class="detail">ลิงก์ที่เก็บไว้ในช่วง 30 วันที่ผ่านมา</p>
+      <div id="review-controls" class="archive-review-controls" hidden>
+        <p class="detail">เลือกเฉพาะลิงก์ที่ต้องการย้ายไปถังขยะ รายการติดดาวจะไม่แสดงที่นี่</p>
+        <div class="archive-review-actions">
+          <span id="selection-count" class="detail">เลือกแล้ว 0 รายการ</span>
+          <button id="trash-selected" type="button" disabled>ย้ายที่เลือกไปถังขยะ</button>
+        </div>
+      </div>
+      <p id="status" class="status" role="status">กำลังโหลดคลังลิงก์</p>
+    </section>
+    <ul id="archive" class="list archive-list"></ul>
+  </main>
+  <script type="module" src="index.mjs"></script>
+</body>
+</html>

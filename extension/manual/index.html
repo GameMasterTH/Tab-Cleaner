@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>จัดแท็บตอนนี้ · Tab Cleaner</title>
+  <link rel="stylesheet" href="../ui/style.css">
+  <script type="module" src="../ui/theme.mjs"></script>
+</head>
+<body class="workspace">
+  <header class="workspace-bar">
+    <div class="workspace-nav">
+      <span class="product-name">Tab Cleaner</span>
+      <nav aria-label="หน้าของ Tab Cleaner">
+        <span class="nav-item" aria-current="page">จัดแท็บตอนนี้</span>
+        <a class="nav-item" href="../archive/index.html">คลังลิงก์</a>
+        <a class="nav-item" href="../options/index.html">ตั้งค่า</a>
+      </nav>
+    </div>
+  </header>
+  <main class="workspace-main">
+    <h1>จัดแท็บตอนนี้</h1>
+    <label for="days">ไม่ได้เปิดดูอย่างน้อย</label>
+    <select id="days">
+      <option value="1">1 วัน</option>
+      <option value="3">3 วัน</option>
+      <option value="7" selected>7 วัน</option>
+    </select>
+    <p id="preview-status" class="status" role="status">กำลังตรวจแท็บ</p>
+    <p class="detail manual-help">แท็บที่ยืนยันจะถูกปิดและบันทึกลิงก์ไว้ในคลัง</p>
+    <p id="result" class="status" role="status"></p>
+    <form id="manual-form">
+      <fieldset id="manual-selection" class="manual-selection" aria-label="แท็บที่ต้องการเก็บ">
+        <div class="manual-controls">
+          <label class="manual-toggle" for="select-all"><input id="select-all" type="checkbox" disabled> เลือกทั้งหมด</label>
+          <div class="manual-actions">
+            <span id="selection-count" class="detail">เลือก 0 แท็บ</span>
+            <button id="confirm" type="submit" class="primary" disabled>ปิดและเก็บเข้าคลัง</button>
+          </div>
+        </div>
+        <ul id="manual-tabs" class="list"></ul>
+      </fieldset>
+    </form>
+  </main>
+  <script type="module" src="index.mjs"></script>
+</body>
+</html>

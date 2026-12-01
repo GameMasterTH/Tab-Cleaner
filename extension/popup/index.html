@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tab Cleaner</title>
+  <link rel="stylesheet" href="../ui/style.css">
+  <script type="module" src="../ui/theme.mjs"></script>
+</head>
+<body class="popup">
+  <header class="popup-bar">
+    <h1 class="product-name">Tab Cleaner</h1>
+    <a class="button text-button" href="../options/index.html" target="_blank">ตั้งค่า</a>
+  </header>
+  <main class="popup-main">
+    <section class="current-tab" aria-labelledby="current-heading">
+      <h2 id="current-heading">แท็บนี้</h2>
+      <p id="site" class="current-site detail">กำลังตรวจแท็บ</p>
+      <div class="tab-actions">
+        <button id="keep" class="primary" type="button" disabled>เก็บแท็บนี้ไว้อีก 7 วัน</button>
+        <button id="exclude" type="button" disabled>ไม่ปิดแท็บจากเว็บนี้</button>
+      </div>
+      <p id="hold" class="status"></p>
+      <p id="status" class="status" role="status"></p>
+    </section>
+    <section class="recent" aria-labelledby="recent-heading">
+      <h2 id="recent-heading">เพิ่งปิดไป</h2>
+      <p id="recent-status" class="status" role="status">กำลังโหลดรายการ</p>
+      <div id="recent-rounds" class="recent-rounds"></div>
+    </section>
+  </main>
+  <footer class="popup-footer">
+    <button id="manual-cleanup" class="text-button" type="button">จัดแท็บตอนนี้</button>
+    <a id="open-archive" class="button text-button" href="../archive/index.html" target="_blank">เปิดคลังลิงก์</a>
+  </footer>
+  <script type="module" src="index.mjs"></script>
+</body>
+</html>
