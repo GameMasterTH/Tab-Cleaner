@@ -4,7 +4,7 @@ import {
   archiveLink, moveLinksToTrash, planAutomaticTrash, restoreTrashedLink, setLinkStar, TRASH_RETENTION_MS, unexpiredTrash,
 } from './library.mjs';
 import { buildManualCleanup } from './manual-cleanup.mjs';
-import { DAY_MS, httpHostname, shouldClose } from './policy.mjs';
+import { DAY_MS, httpHostname, listUpcomingTabs, shouldClose } from './policy.mjs';
 import { addClosedTab, restoreRecentTabs } from './recent.mjs';
 import { reconcileAges } from './tab-age.mjs';
 
@@ -202,6 +202,13 @@ async function handleMessage(message) {
       const next = { ...settings, excludedHosts };
       await chrome.storage.local.set({ settings: next });
       return next;
+    }
+    case 'getUpcomingTabs': {
+      const [tabs, { ageRecords = {}, settings = DEFAULT_SETTINGS }] = await Promise.all([
+        chrome.tabs.query({ windowType: 'normal' }),
+        chrome.storage.local.get(['ageRecords', 'settings']),
+      ]);
+      return listUpcomingTabs(tabs, ageRecords, settings, Date.now());
     }
     case 'getRecentBatches': {
       const { recentBatches = [] } = await chrome.storage.local.get('recentBatches');

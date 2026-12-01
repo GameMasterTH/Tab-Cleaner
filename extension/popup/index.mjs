@@ -1,4 +1,4 @@
-import { httpHostname } from '../background/policy.mjs';
+import { DAY_MS, httpHostname } from '../background/policy.mjs';
 import { element, reportError, request } from '../ui/shared.mjs';
 
 const exclude = document.querySelector('#exclude');
@@ -6,6 +6,8 @@ const keep = document.querySelector('#keep');
 const status = document.querySelector('#status');
 const site = document.querySelector('#site');
 const hold = document.querySelector('#hold');
+const upcomingList = document.querySelector('#upcoming-tabs');
+const upcomingStatus = document.querySelector('#upcoming-status');
 const recentList = document.querySelector('#recent-rounds');
 const recentStatus = document.querySelector('#recent-status');
 const dateTime = new Intl.DateTimeFormat('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
@@ -37,6 +39,7 @@ async function setupTabActions(tab) {
     try {
       await request('addExcludedHost', { host });
       status.textContent = 'ยกเว้นเว็บไซต์นี้แล้ว';
+      void loadUpcoming();
     } catch (error) {
       reportError(status, error);
       exclude.disabled = false;
@@ -54,6 +57,38 @@ async function setupTabActions(tab) {
       keep.disabled = false;
     }
   });
+}
+
+function remainingTime(dueAt, now) {
+  const remaining = dueAt - now;
+  if (remaining <= 0) return 'ครบกำหนดแล้ว';
+  const days = Math.floor(remaining / DAY_MS);
+  const hours = Math.floor((remaining % DAY_MS) / 3_600_000);
+  const minutes = Math.floor((remaining % 3_600_000) / 60_000);
+  if (days) return hours ? days + ' วัน ' + hours + ' ชม.' : days + ' วัน';
+  if (hours) return hours + ' ชม.';
+  if (minutes) return minutes + ' นาที';
+  return 'ไม่ถึง 1 นาที';
+}
+
+async function loadUpcoming() {
+  try {
+    const tabs = await request('getUpcomingTabs');
+    const now = Date.now();
+    upcomingList.replaceChildren(...tabs.map(tab => {
+      const row = element('li');
+      const title = element('span', { text: tab.title, className: 'upcoming-title' });
+      title.title = tab.title;
+      const time = element('span', { text: remainingTime(tab.dueAt, now), className: 'detail' });
+      time.title = 'ครบกำหนด ' + dateTime.format(tab.dueAt);
+      row.append(title, time);
+      return row;
+    }));
+    upcomingStatus.textContent = tabs.length ? '' : 'ไม่มีแท็บเบื้องหลังที่รอปิดอัตโนมัติ';
+  } catch (error) {
+    upcomingList.replaceChildren();
+    reportError(upcomingStatus, error);
+  }
 }
 
 function recentButton(text, batchId, tabId) {
@@ -128,6 +163,8 @@ manualCleanup.addEventListener('click', async () => {
     manualCleanup.disabled = false;
   }
 });
+
+void loadUpcoming();
 
 try {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });

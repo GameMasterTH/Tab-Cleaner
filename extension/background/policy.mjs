@@ -9,14 +9,26 @@ export function httpHostname(value) {
   }
 }
 
-export function shouldClose(tab, record, settings, now) {
+function closeDueAt(tab, record, settings, now) {
   if (!record || record.keepUntil > now || !Number.isFinite(record.lastUseAt) || !Number.isInteger(tab.id)
     || tab.active || tab.pinned || tab.incognito || (tab.pendingUrl && tab.pendingUrl !== tab.url)) {
-    return false;
+    return null;
   }
   const hostname = httpHostname(tab.url);
-  if (!hostname || settings.excludedHosts.includes(hostname)) return false;
+  if (!hostname || settings.excludedHosts.includes(hostname)) return null;
   const reportedUse = Number.isFinite(tab.lastAccessed) && tab.lastAccessed <= now ? tab.lastAccessed : 0;
   const lastUseAt = Math.max(record.lastUseAt, reportedUse);
-  return now - lastUseAt >= settings.days * DAY_MS;
+  return lastUseAt + settings.days * DAY_MS;
+}
+
+export function shouldClose(tab, record, settings, now) {
+  const dueAt = closeDueAt(tab, record, settings, now);
+  return dueAt !== null && now >= dueAt;
+}
+
+export function listUpcomingTabs(tabs, records, settings, now) {
+  return tabs.flatMap(tab => {
+    const dueAt = closeDueAt(tab, records[tab.id], settings, now);
+    return dueAt === null ? [] : [{ title: tab.title || httpHostname(tab.url), dueAt }];
+  }).sort((a, b) => a.dueAt - b.dueAt).slice(0, 3);
 }

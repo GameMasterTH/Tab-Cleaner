@@ -181,11 +181,21 @@ a .archive-title { text-decoration: underline; text-underline-offset: .18em; }
 .current-tab .status { margin-top: .4rem; }
 .current-tab .status:empty { margin: 0; }
 
-.recent {
+.upcoming, .recent {
   margin-top: .9rem;
   border-top: 1px solid var(--rule);
   padding-top: .65rem;
 }
+.upcoming-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: .6rem;
+  padding-block: .3rem;
+}
+.upcoming-list li + li { border-top: 1px solid var(--rule); }
+.upcoming-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.upcoming-list .detail { white-space: nowrap; font-size: .82rem; }
 .recent-rounds {
   max-block-size: 14.5rem;
   overflow-y: auto;
