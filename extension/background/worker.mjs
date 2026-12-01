@@ -1,7 +1,7 @@
 import { withTheme } from '../theme.mjs';
 import { archiveTab } from './archive.mjs';
 import {
-  archiveLink, moveLinksToTrash, restoreTrashedLink, setLinkStar, TRASH_RETENTION_MS, unexpiredTrash,
+  archiveLink, moveLinksToTrash, planAutomaticTrash, restoreTrashedLink, setLinkStar, TRASH_RETENTION_MS, unexpiredTrash,
 } from './library.mjs';
 import { buildManualCleanup } from './manual-cleanup.mjs';
 import { DAY_MS, httpHostname, shouldClose } from './policy.mjs';
@@ -11,7 +11,7 @@ import { reconcileAges } from './tab-age.mjs';
 const CLEANUP_ALARM = 'cleanup';
 const STARTUP_SETTLE_MS = 4_000;
 const STARTUP_RECHECK_MS = 3_000;
-const DEFAULT_SETTINGS = { days: 7, excludedHosts: [], theme: 'system' };
+const DEFAULT_SETTINGS = { days: 7, excludedHosts: [], theme: 'system', autoTrashOldLinks: false };
 let queue = Promise.resolve();
 let initialization;
 let trackingScheduled = false;
@@ -118,6 +118,10 @@ async function cleanupTabs({ tabs, records }, settingsOverride) {
       console.error('Tab Cleaner could not finish archiving tab', tab.id, error);
     }
   }
+  if (!settingsOverride) {
+    const trashPlan = planAutomaticTrash(library, settings, Date.now());
+    if (trashPlan) await saveTrashMove(trashPlan, recent);
+  }
   return archivedCount;
 }
 
@@ -139,19 +143,24 @@ function archiveLibraryResponse({ archive, trash }) {
   };
 }
 
+async function saveTrashMove(next, recentBatches) {
+  const moved = new Set(next.movedUrls);
+  if (!moved.size) return 0;
+
+  const recent = recentBatches.map(batch => ({
+    ...batch, tabs: batch.tabs.filter(tab => !moved.has(tab.url)),
+  })).filter(batch => batch.tabs.length);
+  await writeArchiveLibrary(next, { recentBatches: recent });
+  return moved.size;
+}
+
 async function trashArchiveEntries(urls, oldOnly) {
   const now = Date.now();
   const library = await readArchiveLibrary(now);
   const next = moveLinksToTrash(library, urls, oldOnly, now);
-  const moved = new Set(next.movedUrls);
-  if (moved.size) {
-    const { recentBatches = [] } = await chrome.storage.local.get('recentBatches');
-    const recent = recentBatches.map(batch => ({
-      ...batch, tabs: batch.tabs.filter(tab => !moved.has(tab.url)),
-    })).filter(batch => batch.tabs.length);
-    await writeArchiveLibrary(next, { recentBatches: recent });
-  }
-  return { ...archiveLibraryResponse(next), moved: moved.size };
+  const { recentBatches = [] } = await chrome.storage.local.get('recentBatches');
+  const moved = await saveTrashMove(next, recentBatches);
+  return { ...archiveLibraryResponse(next), moved };
 }
 
 async function handleMessage(message) {
@@ -159,6 +168,13 @@ async function handleMessage(message) {
     case 'getSettings': {
       const { settings = DEFAULT_SETTINGS } = await chrome.storage.local.get('settings');
       return settings;
+    }
+    case 'setAutoTrashOldLinks': {
+      if (typeof message.enabled !== 'boolean') throw new Error('เลือกเปิดหรือปิดการย้ายลิงก์เก่าอัตโนมัติ');
+      const { settings = DEFAULT_SETTINGS } = await chrome.storage.local.get('settings');
+      const next = { ...settings, autoTrashOldLinks: message.enabled };
+      await chrome.storage.local.set({ settings: next });
+      return next;
     }
     case 'setTheme': {
       const { settings = DEFAULT_SETTINGS } = await chrome.storage.local.get('settings');

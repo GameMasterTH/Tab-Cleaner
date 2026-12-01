@@ -10,7 +10,7 @@ export function listArchiveEntries(entries, view, query = '', now = Date.now()) 
     if (search) return [entry.title ?? '', entry.url].some(value => value.toLocaleLowerCase().includes(search));
     if (view === 'recent') return now - entry.archivedAt <= RECENT_DAYS * DAY_MS;
     if (view === 'starred') return entry.starred === true;
-    if (view === 'old') return !entry.starred && now - entry.archivedAt > OLD_DAYS * DAY_MS;
+    if (view === 'old') return isOldUnstarred(entry, now);
     return true;
   }).sort((a, b) => b.archivedAt - a.archivedAt);
 }
@@ -34,10 +34,26 @@ export function archiveLink({ archive, trash }, entry) {
   };
 }
 
-export function moveLinksToTrash({ archive, trash }, urls, oldOnly, now) {
+function isOldUnstarred(entry, now, since = entry.archivedAt) {
+  return !entry.starred && now - since > OLD_DAYS * DAY_MS;
+}
+
+export function moveLinksToTrash(library, urls, oldOnly, now) {
   const selected = new Set(urls);
-  const eligible = oldOnly ? listArchiveEntries(archive, 'old', '', now) : archive;
-  const moved = eligible.filter(entry => selected.has(entry.url));
+  const moved = library.archive.filter(entry =>
+    selected.has(entry.url) && (!oldOnly || isOldUnstarred(entry, now)));
+  return moveEntries(library, moved, now);
+}
+
+export function planAutomaticTrash(library, settings, now) {
+  if (settings?.autoTrashOldLinks !== true) return null;
+
+  const moved = library.archive.filter(entry => isOldUnstarred(entry, now,
+    Math.max(entry.archivedAt, entry.restoredAt ?? entry.archivedAt)));
+  return moved.length ? moveEntries(library, moved, now) : null;
+}
+
+function moveEntries({ archive, trash }, moved, now) {
   const movedUrls = new Set(moved.map(entry => entry.url));
   return {
     archive: archive.filter(entry => !movedUrls.has(entry.url)),
@@ -57,7 +73,8 @@ export function restoreTrashedLink({ archive, trash }, url, now) {
   const { trashedAt, ...entry } = match;
   const existing = archive.find(item => item.url === url);
   const newer = existing?.archivedAt >= entry.archivedAt ? existing : entry;
-  const link = existing?.starred || entry.starred ? { ...newer, starred: true } : newer;
+  const link = { ...newer, restoredAt: now };
+  if (existing?.starred || entry.starred) link.starred = true;
   return {
     archive: [link, ...archive.filter(item => item.url !== url)],
     trash: remaining.filter(item => item.url !== url),

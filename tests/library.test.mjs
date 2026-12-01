@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  archiveLink, listArchiveEntries, moveLinksToTrash, restoreTrashedLink,
+  archiveLink, listArchiveEntries, moveLinksToTrash, planAutomaticTrash, restoreTrashedLink,
   setLinkStar, unexpiredTrash,
 } from '../extension/background/library.mjs';
 import { DAY_MS } from '../extension/background/policy.mjs';
@@ -44,13 +44,13 @@ test('direct trashing and restoring keep link dates and stars, without duplicate
   const moved = moveLinksToTrash(library, [starred.url], false, now);
   const restored = restoreTrashedLink(moved, starred.url, now + 13 * DAY_MS);
   assert.equal(restored.restored, true);
-  assert.deepEqual(restored.archive.find(link => link.url === starred.url), starred);
+  assert.deepEqual(restored.archive.find(link => link.url === starred.url), { ...starred, restoredAt: now + 13 * DAY_MS });
   assert.equal(restored.trash.length, 0);
 
   const duplicate = { ...starred, title: 'New name', archivedAt: now };
   const recovered = restoreTrashedLink({ ...moved, archive: [...moved.archive, duplicate] },
     starred.url, now + 10 * DAY_MS);
-  assert.deepEqual(recovered.archive.filter(link => link.url === starred.url), [duplicate]);
+  assert.deepEqual(recovered.archive.filter(link => link.url === starred.url), [{ ...duplicate, restoredAt: now + 10 * DAY_MS }]);
 });
 
 test('trash is recoverable until the instant 14 days are up', () => {
@@ -75,4 +75,34 @@ test('a new archive event preserves a star and replaces an older trash copy of i
   assert.deepEqual(reopened.archive[0], { ...newLink, starred: true });
   assert.equal(reopened.trash.length, 0);
   assert.ok(!setLinkStar(protectedLibrary.archive, old.url, false).find(link => link.url === old.url).starred);
+});
+
+test('automatic archive cleanup requires a saved boolean opt-in', () => {
+  for (const settings of [undefined, {}, { autoTrashOldLinks: false }, { autoTrashOldLinks: 'true' }]) {
+    assert.equal(planAutomaticTrash(library, settings, now), null);
+  }
+});
+
+test('automatic cleanup sends only links over 90 days old and without a star to trash', () => {
+  const plan = planAutomaticTrash(library, { autoTrashOldLinks: true }, now);
+  assert.deepEqual(plan.movedUrls, [old.url]);
+  assert.ok(plan.archive.includes(starred));
+  assert.ok(plan.archive.includes(ninety));
+  assert.deepEqual(plan.trash, [{ ...old, trashedAt: now }]);
+  assert.deepEqual(unexpiredTrash(plan.trash, now + 14 * DAY_MS - 1), plan.trash);
+  assert.deepEqual(unexpiredTrash(plan.trash, now + 14 * DAY_MS), []);
+});
+
+test('restoring a link restarts its automatic cleanup period and keeps its archive date', () => {
+  const settings = { autoTrashOldLinks: true };
+  const trashPlan = planAutomaticTrash(library, settings, now);
+  const restoreTime = now + DAY_MS;
+  const restored = restoreTrashedLink(trashPlan, old.url, restoreTime);
+  const recovered = restored.archive.find(link => link.url === old.url);
+  assert.equal(recovered.archivedAt, old.archivedAt);
+  assert.equal(recovered.restoredAt, restoreTime);
+
+  const isolated = { archive: [recovered], trash: [] };
+  assert.equal(planAutomaticTrash(isolated, settings, restoreTime + 90 * DAY_MS), null);
+  assert.deepEqual(planAutomaticTrash(isolated, settings, restoreTime + 90 * DAY_MS + 1).movedUrls, [old.url]);
 });

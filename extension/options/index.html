@@ -38,6 +38,19 @@
         <p id="status" class="status" role="status">กำลังโหลดการตั้งค่า</p>
       </div>
     </section>
+    <section class="settings-section" aria-labelledby="archive-cleanup-heading">
+      <div>
+        <h2 id="archive-cleanup-heading">คลังลิงก์</h2>
+        <p id="archive-cleanup-description" class="detail">ย้ายลิงก์ที่เก็บเกิน 90 วัน ยกเว้นลิงก์ติดดาว กู้คืนจากถังขยะได้ภายใน 14 วัน</p>
+      </div>
+      <div>
+        <label class="setting-switch" for="auto-trash-old-links">
+          <input id="auto-trash-old-links" type="checkbox" role="switch" aria-describedby="archive-cleanup-description" disabled>
+          <span>ย้ายลิงก์เก่าไปถังขยะอัตโนมัติ</span>
+        </label>
+        <p id="auto-trash-status" class="status" role="status"></p>
+      </div>
+    </section>
     <section class="settings-section" aria-labelledby="appearance-heading">
       <div>
         <h2 id="appearance-heading">หน้าตา</h2>

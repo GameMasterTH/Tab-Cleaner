@@ -139,6 +139,8 @@ a .archive-title { text-decoration: underline; text-underline-offset: .18em; }
   border-top: 1px solid var(--rule);
 }
 .settings-section h2 + .detail { margin-top: .25rem; }
+.setting-switch { display: flex; align-items: center; gap: .6rem; min-block-size: 2.75rem; margin: 0; cursor: pointer; }
+.setting-switch input { flex: none; margin: 0; padding: 0; min-block-size: 0; inline-size: 1.15rem; block-size: 1.15rem; accent-color: var(--accent); }
 .settings-fields { display: flex; flex-wrap: wrap; gap: .6rem; }
 .number-field { display: flex; align-items: center; gap: .45rem; }
 .number-field input { width: 5.35rem; }
